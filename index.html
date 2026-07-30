@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard de RH — Dapco</title>
+<style>
+:root{
+  color-scheme: light;
+  --page: #f4f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef3fa;
+  --ink: #10233f;
+  --ink-secondary: #45566f;
+  --ink-muted: #7c8aa0;
+  --border: rgba(16,35,63,0.10);
+  --gridline: #e3e9f2;
+  --brand: #0d3f8f;
+  --brand-2: #2a78d6;
+  --brand-light: #dbe8fa;
+  --track: #e4edf9;
+  --good: #0ca30c;
+  --warning: #fab219;
+  --warning-ink: #8a5a00;
+  --critical: #d03b3b;
+  --critical-bg: #fdecec;
+  --critical-border: #f3b9b9;
+  --shadow: 0 1px 2px rgba(16,35,63,0.06), 0 8px 24px rgba(16,35,63,0.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --page: #0b1220;
+    --surface: #121c2e;
+    --surface-2: #16233a;
+    --ink: #f3f6fb;
+    --ink-secondary: #b9c4d6;
+    --ink-muted: #8493ac;
+    --border: rgba(255,255,255,0.10);
+    --gridline: #223050;
+    --brand: #5b9bf2;
+    --brand-2: #3987e5;
+    --brand-light: #1c2e4d;
+    --track: #1c2b48;
+    --good: #29c229;
+    --warning: #fab219;
+    --warning-ink: #ffd27a;
+    --critical: #e66767;
+    --critical-bg: #2c1616;
+    --critical-border: #5c2a2a;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+  }
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--page);
+  color:var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size:16px;
+  line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 20px 64px;}
+
+/* ---------- Header ---------- */
+header.top{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;
+  padding:18px 4px 22px;
+}
+.brand{display:flex;align-items:center;gap:12px;}
+.brand-mark{
+  width:44px;height:44px;border-radius:10px;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:700;font-size:17px;letter-spacing:0.5px;
+  box-shadow:var(--shadow);
+  flex:none;
+}
+.brand-text h1{margin:0;font-size:21px;font-weight:700;color:var(--ink);}
+.brand-text p{margin:2px 0 0;font-size:13.5px;color:var(--ink-muted);}
+.period-badge{
+  display:flex;flex-direction:column;align-items:flex-end;gap:4px;
+  text-align:right;
+}
+.period-badge .pill{
+  background:var(--brand-light);color:var(--brand);
+  font-weight:600;font-size:13.5px;padding:6px 14px;border-radius:999px;
+  white-space:nowrap;
+}
+.period-badge .updated{font-size:12px;color:var(--ink-muted);}
+
+/* ---------- KPI cards ---------- */
+.kpi-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px;
+}
+.kpi-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:20px 20px 18px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:8px;min-height:150px;
+  text-decoration:none;color:inherit;
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.kpi-card:hover{transform:translateY(-2px);}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;}
+.kpi-label{font-size:13.5px;font-weight:600;color:var(--ink-secondary);text-transform:uppercase;letter-spacing:.04em;}
+.kpi-icon{
+  width:34px;height:34px;border-radius:9px;background:var(--brand-light);
+  display:flex;align-items:center;justify-content:center;flex:none;
+}
+.kpi-icon svg{width:18px;height:18px;stroke:var(--brand);}
+.kpi-value{font-size:40px;font-weight:700;color:var(--ink);letter-spacing:-0.01em;line-height:1.05;}
+.kpi-value .unit{font-size:20px;font-weight:600;color:var(--ink-secondary);margin-left:2px;}
+.kpi-sub{font-size:13.5px;color:var(--ink-muted);}
+.kpi-meter{width:100%;height:8px;border-radius:5px;background:var(--track);overflow:hidden;margin-top:2px;}
+.kpi-meter > div{height:100%;background:linear-gradient(90deg,var(--brand-2),var(--brand));border-radius:5px;}
+.kpi-names{font-size:13px;color:var(--ink-secondary);margin-top:2px;}
+.kpi-names b{color:var(--ink);font-weight:600;}
+
+/* ---------- Alert banner ---------- */
+.alert{
+  display:flex;gap:14px;align-items:flex-start;
+  background:var(--critical-bg);border:1px solid var(--critical-border);
+  border-left:4px solid var(--critical);
+  border-radius:12px;padding:16px 18px;margin-bottom:26px;
+}
+.alert svg{width:22px;height:22px;stroke:var(--critical);flex:none;margin-top:2px;}
+.alert h3{margin:0 0 4px;font-size:15px;font-weight:700;color:var(--ink);}
+.alert p{margin:0;font-size:14px;color:var(--ink-secondary);}
+.alert b{color:var(--ink);}
+
+/* ---------- Section ---------- */
+section.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  box-shadow:var(--shadow);padding:22px 24px 12px;margin-bottom:24px;
+}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:4px;}
+.section-head h2{margin:0;font-size:18px;font-weight:700;}
+.section-head .hint{font-size:13px;color:var(--ink-muted);}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 18px;font-size:13px;color:var(--ink-secondary);}
+.legend span{display:inline-flex;align-items:center;gap:6px;}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block;}
+.legend i.blue{background:var(--brand-2);}
+.legend i.amber{background:var(--warning);}
+.legend .dash{width:14px;height:0;border-top:2px dashed var(--ink-muted);display:inline-block;}
+
+/* ---------- Chart rows ---------- */
+.chart{margin-top:6px;}
+.chart-row{
+  display:grid;
+  grid-template-columns: 260px 1fr 150px;
+  align-items:center;gap:18px;
+  padding:11px 0;
+  border-bottom:1px solid var(--gridline);
+}
+.chart-row:last-child{border-bottom:none;}
+.row-name{min-width:0;}
+.row-name .n{font-weight:600;font-size:14.5px;color:var(--ink);line-height:1.3;}
+.row-name .a{font-size:12.5px;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.badges{display:inline-flex;gap:5px;margin-left:6px;vertical-align:middle;}
+.badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;border-radius:5px;flex:none;
+}
+.badge.ferias{background:#dbe8fa;color:var(--brand);}
+.badge.atestado{background:var(--critical-bg);color:var(--critical);}
+.badge svg{width:11px;height:11px;stroke:currentColor;}
+.bar-track{
+  position:relative;height:24px;border-radius:6px;background:var(--track);overflow:visible;
+}
+.bar-fill{
+  position:absolute;left:0;top:0;height:100%;border-radius:6px 4px 4px 6px;
+  background:var(--brand-2);
+}
+.bar-fill.warn{background:var(--warning);}
+.bar-guide{
+  position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--ink-muted);opacity:.55;
+}
+.row-value{text-align:right;font-variant-numeric:tabular-nums;}
+.row-value .v{font-weight:700;font-size:14.5px;color:var(--ink);}
+.row-value .p{font-size:12px;color:var(--ink-muted);}
+.row-note{
+  grid-column: 1 / -1;
+  margin:-2px 0 4px;font-size:12.5px;color:var(--warning-ink);
+  display:flex;align-items:center;gap:6px;
+}
+.row-note svg{width:13px;height:13px;stroke:var(--warning-ink);flex:none;}
+.chart-axis{
+  display:grid;grid-template-columns: 260px 1fr 150px;gap:18px;margin-bottom:6px;
+}
+.chart-axis .axis-label{font-size:12px;color:var(--ink-muted);position:relative;height:16px;}
+.chart-axis .axis-label .mark{position:absolute;top:-2px;transform:translateX(-50%);white-space:nowrap;}
+
+/* ---------- Two column detail ---------- */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.detail-list{list-style:none;margin:0 0 18px;padding:0;}
+.detail-list li{
+  display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid var(--gridline);
+}
+.detail-list li:last-child{border-bottom:none;}
+.d-icon{
+  width:30px;height:30px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;
+}
+.d-icon.atestado{background:var(--critical-bg);color:var(--critical);}
+.d-icon.ferias-now{background:var(--brand-light);color:var(--brand);}
+.d-icon.ferias-next{background:var(--surface-2);color:var(--ink-secondary);}
+.d-icon svg{width:15px;height:15px;stroke:currentColor;}
+.d-body .n{font-weight:600;font-size:14.5px;color:var(--ink);}
+.d-body .m{font-size:12.5px;color:var(--ink-muted);margin-top:1px;}
+.subhead{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-muted);margin:16px 0 4px;}
+.subhead:first-of-type{margin-top:2px;}
+.empty-note{font-size:13.5px;color:var(--ink-muted);padding:8px 0 16px;}
+
+footer{
+  text-align:center;color:var(--ink-muted);font-size:12.5px;padding:18px 4px 4px;line-height:1.6;
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 760px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr);}
+  .two-col{grid-template-columns:1fr;}
+  .chart-axis{display:none;}
+  .chart-row{
+    grid-template-columns: 1fr;
+    row-gap:8px;
+    padding:14px 0;
+  }
+  .row-value{text-align:left;display:flex;gap:10px;align-items:baseline;}
+  .row-note{margin-top:-4px;}
+}
+@media (max-width: 460px){
+  .kpi-grid{grid-template-columns:1fr 1fr;}
+  .kpi-value{font-size:32px;}
+  .wrap{padding:14px 14px 48px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark">DP</div>
+      <div class="brand-text">
+        <h1>Dashboard de RH — Dapco</h1>
+        <p>Fixadores em aço inox &middot; visão consolidada da equipe</p>
+      </div>
+    </div>
+    <div class="period-badge">
+      <span class="pill" id="periodPill">Período: —</span>
+      <span class="updated" id="updatedAt">Gerado em —</span>
+    </div>
+  </header>
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div id="alertZone"></div>
+
+  <section class="card">
+    <div class="section-head">
+      <h2>Horas Trabalhadas &times; Previstas por Colaborador</h2>
+      <span class="hint">Ordenado do menor para o maior aproveitamento no período</span>
+    </div>
+    <div class="legend">
+      <span><i class="blue"></i> Dentro do esperado</span>
+      <span><i class="amber"></i> Bem abaixo do previsto</span>
+      <span><i class="dash"></i> Horas previstas (170h)</span>
+      <span>🩺 Atestado no período</span>
+      <span>🏖️ Férias no período</span>
+    </div>
+    <div class="chart-axis">
+      <div></div>
+      <div class="axis-label" id="axisLabel"></div>
+      <div></div>
+    </div>
+    <div class="chart" id="chart"></div>
+  </section>
+
+  <div class="two-col">
+    <section class="card">
+      <div class="section-head"><h2>Atestado Médico</h2></div>
+      <p class="hint" style="margin:0 0 8px;color:var(--ink-muted);font-size:13px;">No período de referência</p>
+      <ul class="detail-list" id="atestadoList"></ul>
+    </section>
+
+    <section class="card">
+      <div class="section-head"><h2>Férias</h2></div>
+      <div class="subhead">Em férias agora</div>
+      <ul class="detail-list" id="feriasNowList"></ul>
+      <div class="subhead">Próximas férias agendadas</div>
+      <ul class="detail-list" id="feriasNextList"></ul>
+    </section>
+  </div>
+
+  <footer id="footerNote"></footer>
+</div>
+
+<script>
+const DATA = {"periodo": {"inicio": "20/06/2026", "fim": "20/07/2026"}, "totals": {"funcionarios": 21, "horasTrabalhadas": 3317.97, "horasPrevistas": 3570, "minAtraso": 84, "comAtestado": 4, "comFerias": 3, "semOcorrencia": 13}, "employees": [{"nome": "Adriano Fuck", "area": "Vendedor Externo", "previstas": 170, "trabalhadas": 169.92, "atrasoMin": 0, "saldoMin": 0, "diasAtestado": 0, "diasFeriasPeriodo": 0, "obs": "Sem ocorrências", "statusFerias": "PERÍODO ABERTO", "feriasInicio": null, "feriasFim": null, "classificacao": "Atenção", "ranking": 20, "pctAjustadoHist": 89.6}, {"nome": "Albino Aparecido Silveira", "area": "Coordenador Reginal de Vendas", "previstas": 170, "trabalhadas": 165.55, "atrasoMin": 0, "saldoMin": 0, "diasAtestado": 0, "diasFeriasPeriodo": 0, "obs": "Sem ocorrências", "statusFerias": "CONCLUÍDO", "feriasInicio": "11/02/2026", "feriasFim": "22/02/2026", "classificacao": "Atenção", "ranking": 17, "pctAjustadoHist": 92.8}, {"nome": "Clodoaldo Nascimento dos Santos", "area": "Operador Receptor Estoque Movimentacao", "previstas": 170, "trabalhadas": 165.07, "atrasoMin": 0, "saldoMin": 0, "diasAtestado": 0, "diasFeriasPeriodo": 0, "obs": "Sem ocorrências", "statusFerias": "CONCLUÍDO", "feriasInicio": "27/05/2026", "feriasFim": "07/06/2026", "classificacao": "Bom", "ranking": 15, "pctAjustadoHist": 93.1}, {"nome": "Cristiano Brandão de São Leão", "area": "Separador", "previstas": 170, "trabalhadas": 165.03, "atrasoMin": 0, "saldoMin": 0, "diasAtestado": 0, "diasFeriasPeriodo": 0, "obs": "Sem ocorrências", "statusFerias": "AGENDADO", "feriasInicio": "19/08/2026", "feriasFim": "30/08/2026", "classificacao": "Excelente", "ranking": 7, "pctAjustadoHist": 98.8}, {"nome": "Douglas Luiz do Nascimento", "area": "Gerente de Vendas", "previstas": 170, "trabalhadas": 131.13, "atrasoMin": 0, "saldoMin": 48, "diasAtestado": 0, "diasFeriasPeriodo": 4, "obs": "Férias de 15/07 a 26/07/2026 (4 dias úteis no período)", "statusFerias": "CONCLUÍDO", "feriasInicio": "15/07/2026", "feriasFim": "26/07/2026", "classificacao": "Excelente", "ranking": 4, "pctAjustadoHist": 99.0}, {"nome": "Edmilson Matos Lisboa", "area": "Separador", "previstas": 170, "trabalhadas": 165.03, "atrasoMin": 0, "saldoMin": 0, "diasAtestado": 0, "diasFeriasPeriodo": 0, "obs": "Sem ocorrências", "statusFerias": "CONCLUÍDO", "feriasInicio": "13/05/2026", "feriasFim": "24/05/2026", "classificacao": "Atenção", "ranking": 16, "pctAjustadoHist": 92.9}, {"nome": "Felippe da Silva", "area": "Estoquista", "previstas": 170, "trabalhadas": 161.6, "atrasoMin": 0, "saldoMin": 0, "diasAtestado": 1, "diasFeriasPeriodo": 0, "obs": "Atestado médico parcial em 16/07 (CID Z00)", "statusFerias": "PERÍODO ABERTO", "feriasInicio": null, "feriasFim": null, "classificacao": "Crítico", "ranking": 21, "pctAjustadoHist": 39.6}, {"nome": "José Carlos de Morais", "area": "Tecnico de Informatica", "previstas": 170, "trabalhadas": 131.53, "atrasoMin": 0, "saldoMin": 8, "diasAtestado": 0, "diasFeriasPeriodo": 4, "obs": "Férias de 15/07 a 26/07/2026 (4 dias úteis no período)", "statusFerias": "CONCLUÍDO", "feriasInicio": "15/07/2026", "feriasFim": "26/07/2026", "classificacao": "Atenção", "ranking": 18, "pctAjustadoHist": 92.2}, {"nome": "José Ilton Matos Lisboa", "area": "Auxiliar de Expedicao", "previstas": 170, "trabalhadas": 165, "atrasoMin": 0, "saldoMin": 0, "diasAtestado": 0, "diasFeriasPeriodo": 0, "obs": "Férias de 10/06 a 21/06/2026 (fora da maior parte do período)", "statusFerias": "CONCLUÍDO", "feriasInicio": "10/06/2026", "feriasFim": "21/06/2026", "classificacao": "Bom", "ranking": 13, "pctAjustadoHist": 93.8}, {"nome": "José Thiago M dos Santos", "area": "Vendedor Interno", "previstas": 170, "trabalhadas": 165.07, "atrasoMin": 0, "saldoMin": 81, "diasAtestado": 0, "diasFeriasPeriodo": 0, "obs": "Sem ocorrências, saldo positivo de banco de horas", "statusFerias": "CONCLUÍDO", "feriasInicio": "13/05/2026", "feriasFim": "24/05/2026", "classificacao": "Bom", "ranking": 14, "pctAjustadoHist": 93.3}, {"nome": "Leonardo Mathiazzo dos Santos", "area": "Motorista de Apoio", "previstas": 170, "trabalhadas": 165, "atrasoMin": 0, "saldoMin": 0, "diasAtestado": 0, "diasFeriasPeriodo": 0, "obs": "Sem ocorrências", "statusFerias": "AGENDADO", "feriasInicio": "05/08/2026", "feriasFim": "16/08/2026", "classificacao": "Excelente", "ranking": 5, "pctAjustadoHist": 98.9}, {"nome": "Luiz Carlos Bertrão", "area": "Motorista Pleno", "previstas": 170, "trabalhadas": 162.52, "atrasoMin": 0, "saldoMin": 0, "diasAtestado": 1, "diasFeriasPeriodo": 0, "obs": "Atestado médico parcial em 23/06 (CID Z00)", "statusFerias": "EM FÉRIAS", "feriasInicio": "22/07/2026", "feriasFim": "02/08/2026", "classificacao": "Excelente", "ranking": 1, "pctAjustadoHist": 100.5}, {"nome": "Luiz Miguel Leite Gonçalves", "area": "Auxiliar Administrativo", "previstas": 170, "trabalhadas": 159.82, "atrasoMin": 0, "saldoMin": 52, "diasAtestado": 1, "diasFeriasPeriodo": 0, "obs": "Atestado médico parcial em 13/07 (CID Z00)", "statusFerias": "AGENDADO", "feriasInicio": "10/09/2026", "feriasFim": "21/09/2026", "classificacao": "Excelente", "ranking": 6, "pctAjustadoHist": 98.8}, {"nome": "Marli de Castro Alves Vaz", "area": "Faxineira", "previstas": 170, "trabalhadas": 165, "atrasoMin": 0, "saldoMin": 0, "diasAtestado": 0, "diasFeriasPeriodo": 0, "obs": "Sem ocorrências", "statusFerias": "AGENDADO", "feriasInicio": "26/08/2026", "feriasFim": "06/09/2026", "classificacao": "Excelente", "ranking": 3, "pctAjustadoHist": 99.1}, {"nome": "Marrones Conceição dos Santos", "area": "Separador", "previstas": 170, "trabalhadas": 165.05, "atrasoMin": 0, "saldoMin": 0, "diasAtestado": 0, "diasFeriasPeriodo": 0, "obs": "Sem ocorrências", "statusFerias": "EM FÉRIAS", "feriasInicio": "22/07/2026", "feriasFim": "02/08/2026", "classificacao": "Excelente", "ranking": 9, "pctAjustadoHist": 98.3}, {"nome": "Matheus Sousa Flores", "area": "Tecnico de Informatica Jr.", "previstas": 170, "trabalhadas": 156.1, "atrasoMin": 25, "saldoMin": 0, "diasAtestado": 1, "diasFeriasPeriodo": 0, "obs": "Atestado médico integral em 22/06 (CID Z00); atraso em 24/06 e 08/07", "statusFerias": "PERÍODO ABERTO", "feriasInicio": null, "feriasFim": null, "classificacao": "Bom", "ranking": 11, "pctAjustadoHist": 96.3}, {"nome": "Radamés Wellington da Silva Duarte", "area": "Vendedor Interno", "previstas": 170, "trabalhadas": 164.08, "atrasoMin": 0, "saldoMin": 6, "diasAtestado": 0, "diasFeriasPeriodo": 0, "obs": "Saída antecipada autorizada em 08/07 (despesa autorizada)", "statusFerias": "AGENDADO", "feriasInicio": "07/10/2026", "feriasFim": "18/10/2026", "classificacao": "Excelente", "ranking": 2, "pctAjustadoHist": 99.6}, {"nome": "Reginaldo José dos Santos", "area": "Chefe de Expedicao", "previstas": 170, "trabalhadas": 164.32, "atrasoMin": 0, "saldoMin": 6, "diasAtestado": 0, "diasFeriasPeriodo": 0, "obs": "Chegada atrasada autorizada em 24/06 (particular)", "statusFerias": "AGENDADO", "feriasInicio": "16/09/2026", "feriasFim": "27/09/2026", "classificacao": "Bom", "ranking": 12, "pctAjustadoHist": 95.6}, {"nome": "Samuel Silva Pereira", "area": "Vendedor Interno", "previstas": 170, "trabalhadas": 164.08, "atrasoMin": 59, "saldoMin": 25, "diasAtestado": 0, "diasFeriasPeriodo": 0, "obs": "Atraso significativo em 30/06; ausência autorizada em 26/06", "statusFerias": "CONCLUÍDO", "feriasInicio": "27/04/2026", "feriasFim": "08/05/2026", "classificacao": "Atenção", "ranking": 19, "pctAjustadoHist": 89.7}, {"nome": "Silas Lopes Silva Cruz", "area": "Separador", "previstas": 170, "trabalhadas": 102, "atrasoMin": 0, "saldoMin": 7, "diasAtestado": 0, "diasFeriasPeriodo": 7, "obs": "Férias de 24/06 a 05/07/2026 (7 dias úteis no período)", "statusFerias": "CONCLUÍDO", "feriasInicio": "24/06/2026", "feriasFim": "05/07/2026", "classificacao": "Excelente", "ranking": 8, "pctAjustadoHist": 98.5}, {"nome": "Wellington Pereira dos Santos", "area": "Vendedor Interno", "previstas": 170, "trabalhadas": 165.07, "atrasoMin": 0, "saldoMin": 6, "diasAtestado": 0, "diasFeriasPeriodo": 0, "obs": "Sem ocorrências", "statusFerias": "AGENDADO", "feriasInicio": "05/08/2026", "feriasFim": "16/08/2026", "classificacao": "Excelente", "ranking": 10, "pctAjustadoHist": 98.2}]};
+
+const ICONS = {
+  people: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>',
+  medical: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Z"/><path d="M12 8v8M8 12h8"/></svg>',
+  plane: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-1 .1-1.3.5l-.4.7c-.3.5-.1 1.1.3 1.4L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.4 5.3c.3.4.9.6 1.4.3l.7-.4c.4-.3.6-.8.5-1.3Z"/></svg>',
+  alert: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4M12 17h.01"/></svg>'
+};
+
+function fmtH(n){
+  return n.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+}
+function fmtPct(n){
+  return n.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1}) + '%';
+}
+function cleanObs(text){
+  if(!text) return '';
+  return text.replace(/\(CID[^)]*\)/gi,'').replace(/\s{2,}/g,' ').trim();
+}
+function shortName(nome){
+  const parts = nome.trim().split(/\s+/);
+  if(parts.length===1) return parts[0];
+  return `${parts[0]} ${parts[parts.length-1].charAt(0)}.`;
+}
+
+const emp = DATA.employees;
+const previsto = emp[0].previstas; // constant for the period (170h)
+
+// ---- derive KPI totals directly from employee data (single source of truth) ----
+const totalFuncionarios = emp.length;
+const totalTrabalhadas = emp.reduce((s,e)=>s+e.trabalhadas,0);
+const totalPrevistas = emp.reduce((s,e)=>s+e.previstas,0);
+const pctGeral = (totalTrabalhadas/totalPrevistas)*100;
+const comAtestado = emp.filter(e=>e.diasAtestado>0);
+const comFeriasPeriodo = emp.filter(e=>e.diasFeriasPeriodo>0);
+const emFeriasAgora = emp.filter(e=>e.statusFerias==='EM FÉRIAS');
+const feriasAgendadas = emp.filter(e=>e.statusFerias==='AGENDADO')
+  .sort((a,b)=> a.feriasInicio.split('/').reverse().join('') > b.feriasInicio.split('/').reverse().join('') ? 1 : -1);
+
+document.getElementById('periodPill').textContent = `Período: ${DATA.periodo.inicio} – ${DATA.periodo.fim}`;
+document.getElementById('updatedAt').textContent = 'Gerado em 30/07/2026';
+
+// ---------- KPI cards ----------
+const kpiGrid = document.getElementById('kpiGrid');
+
+function kpiCard({icon,label,value,unit,sub,meter,names,href}){
+  const el = document.createElement(href?'a':'div');
+  el.className='kpi-card';
+  if(href) el.href = href;
+  el.innerHTML = `
+    <div class="kpi-top">
+      <span class="kpi-label">${label}</span>
+      <span class="kpi-icon">${icon}</span>
+    </div>
+    <div class="kpi-value">${value}${unit?`<span class="unit">${unit}</span>`:''}</div>
+    ${meter!==undefined?`<div class="kpi-meter"><div style="width:${meter}%"></div></div>`:''}
+    <div class="kpi-sub">${sub}</div>
+    ${names?`<div class="kpi-names">${names}</div>`:''}
+  `;
+  return el;
+}
+
+kpiGrid.appendChild(kpiCard({
+  icon:ICONS.people, label:'Funcionários', value:totalFuncionarios, unit:'ativos',
+  sub:'Colaboradores no período de referência'
+}));
+
+kpiGrid.appendChild(kpiCard({
+  icon:ICONS.clock, label:'Horas Trabalhadas', value:fmtH(totalTrabalhadas), unit:'h',
+  sub:`de ${fmtH(totalPrevistas)}h previstas · ${fmtPct(pctGeral)} de aproveitamento`,
+  meter: Math.min(pctGeral,100)
+}));
+
+kpiGrid.appendChild(kpiCard({
+  icon:ICONS.medical, label:'Com Atestado', value:comAtestado.length,
+  sub:'Colaboradores com atestado médico no período', href:'#atestado-section',
+  names: comAtestado.map(e=>`<b>${shortName(e.nome)}</b>`).join(', ')
+}));
+
+kpiGrid.appendChild(kpiCard({
+  icon:ICONS.plane, label:'De Férias', value: emFeriasAgora.length,
+  sub: `em férias agora · +${comFeriasPeriodo.length} tiraram férias no período`, href:'#ferias-section',
+  names: emFeriasAgora.length ? emFeriasAgora.map(e=>`<b>${shortName(e.nome)}</b>`).join(', ') : 'Ninguém em férias hoje'
+}));
+
+// ---------- Alert banner: worst historical case(s) ----------
+const criticos = emp.filter(e=>e.classificacao==='Crítico').sort((a,b)=>a.pctAjustadoHist-b.pctAjustadoHist);
+const alertZone = document.getElementById('alertZone');
+if(criticos.length){
+  const c = criticos[0];
+  const div = document.createElement('div');
+  div.className='alert';
+  div.innerHTML = `
+    ${ICONS.alert}
+    <div>
+      <h3>Ponto de atenção — ${c.nome}</h3>
+      <p>No acumulado de 2026 (jan–jul), <b>${c.nome}</b> aparece com aproveitamento ajustado de <b>${fmtPct(c.pctAjustadoHist)}</b>,
+      o mais baixo da equipe, com meses sem nenhum registro de ponto (jan–abr). No período mais recente (${DATA.periodo.inicio}–${DATA.periodo.fim})
+      a frequência está normal (${fmtH(emp.find(e=>e.nome===c.nome).trabalhadas)}h de ${fmtH(previsto)}h). Vale confirmar com a liderança
+      o motivo da ausência de registros nos meses anteriores — pode ser férias ou afastamento não lançado no sistema.</p>
+    </div>`;
+  alertZone.appendChild(div);
+}
+
+// ---------- Bar chart ----------
+const chart = document.getElementById('chart');
+const scaleMax = previsto * 1.05;
+const guidePct = (previsto/scaleMax)*100;
+
+const sorted = [...emp].sort((a,b)=> (a.trabalhadas/a.previstas) - (b.trabalhadas/b.previstas));
+
+document.getElementById('axisLabel').innerHTML = `<span class="mark" style="left:${guidePct}%">${fmtH(previsto)}h previsto</span>`;
+
+sorted.forEach(e=>{
+  const pct = (e.trabalhadas/e.previstas)*100;
+  const fillPct = (e.trabalhadas/scaleMax)*100;
+  const isLow = pct < 90;
+  const row = document.createElement('div');
+  row.className='chart-row';
+
+  let badges = '';
+  if(e.diasFeriasPeriodo>0) badges += `<span class="badge ferias" title="Férias no período">${ICONS.plane}</span>`;
+  if(e.diasAtestado>0) badges += `<span class="badge atestado" title="Atestado médico no período">${ICONS.medical}</span>`;
+
+  let note = '';
+  if(isLow){
+    const reasons = [];
+    if(e.diasFeriasPeriodo>0) reasons.push(`${e.diasFeriasPeriodo} dia(s) de férias`);
+    if(e.diasAtestado>0) reasons.push(`${e.diasAtestado} dia(s) de atestado`);
+    const reasonText = reasons.length ? reasons.join(' + ') : 'sem justificativa registrada — verificar';
+    note = `<div class="row-note">${ICONS.alert} Bem abaixo do previsto — ${reasonText}</div>`;
+  }
+
+  row.innerHTML = `
+    <div class="row-name">
+      <div class="n">${e.nome}${badges?`<span class="badges">${badges}</span>`:''}</div>
+      <div class="a">${e.area||''}</div>
+    </div>
+    <div class="bar-track">
+      <div class="bar-fill ${isLow?'warn':''}" style="width:${fillPct}%"></div>
+      <div class="bar-guide" style="left:${guidePct}%"></div>
+    </div>
+    <div class="row-value">
+      <div class="v">${fmtH(e.trabalhadas)}h <span class="p">de ${fmtH(e.previstas)}h</span></div>
+      <div class="p">${fmtPct(pct)} de aproveitamento</div>
+    </div>
+    ${note}
+  `;
+  chart.appendChild(row);
+});
+
+// ---------- Atestado detail list ----------
+document.querySelector('.card:nth-of-type(1)'); // no-op, keeps structure stable
+const atestadoSection = document.getElementById('atestadoList').closest('section');
+atestadoSection.id = 'atestado-section';
+const atestadoList = document.getElementById('atestadoList');
+if(comAtestado.length===0){
+  atestadoList.innerHTML = `<li class="empty-note">Nenhum atestado registrado no período.</li>`;
+} else {
+  comAtestado.forEach(e=>{
+    const li = document.createElement('li');
+    li.innerHTML = `
+      <span class="d-icon atestado">${ICONS.medical}</span>
+      <div class="d-body">
+        <div class="n">${e.nome}</div>
+        <div class="m">${e.area||''} &middot; ${cleanObs(e.obs)}</div>
+      </div>`;
+    atestadoList.appendChild(li);
+  });
+}
+
+// ---------- Férias detail lists ----------
+const feriasSection = document.getElementById('feriasNowList').closest('section');
+feriasSection.id = 'ferias-section';
+
+const feriasNowList = document.getElementById('feriasNowList');
+if(emFeriasAgora.length===0){
+  feriasNowList.innerHTML = `<li class="empty-note">Ninguém está em férias hoje.</li>`;
+} else {
+  emFeriasAgora.forEach(e=>{
+    const li = document.createElement('li');
+    li.innerHTML = `
+      <span class="d-icon ferias-now">${ICONS.plane}</span>
+      <div class="d-body">
+        <div class="n">${e.nome}</div>
+        <div class="m">${e.area||''} &middot; ${e.feriasInicio} a ${e.feriasFim} &middot; retorna em ${e.feriasFim}</div>
+      </div>`;
+    feriasNowList.appendChild(li);
+  });
+}
+
+const feriasNextList = document.getElementById('feriasNextList');
+if(feriasAgendadas.length===0){
+  feriasNextList.innerHTML = `<li class="empty-note">Nenhuma férias agendada.</li>`;
+} else {
+  feriasAgendadas.slice(0,5).forEach(e=>{
+    const li = document.createElement('li');
+    li.innerHTML = `
+      <span class="d-icon ferias-next">${ICONS.plane}</span>
+      <div class="d-body">
+        <div class="n">${e.nome}</div>
+        <div class="m">${e.area||''} &middot; ${e.feriasInicio} a ${e.feriasFim}</div>
+      </div>`;
+    feriasNextList.appendChild(li);
+  });
+}
+
+document.getElementById('footerNote').innerHTML =
+  `Dados extraídos do relatório de ponto (Control iD) &middot; período de referência ${DATA.periodo.inicio} a ${DATA.periodo.fim}.<br>
+  Horas previstas consideram dias úteis do período &times; jornada padrão, descontando feriados — desvios refletem, na maioria dos casos, férias ou atestado, não necessariamente falta.`;
+</script>
+</body>
+</html>
